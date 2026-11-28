@@ -13,7 +13,7 @@ const SURVEY_URLS = {
 
 // S1 (ALT1465: 3 trials), S3 (CRD0272: 2 trials) -> 5 trials
 // S2 (CIF1430: 3 trials), S4 (AMC1883: 2 trials) -> 5 trials
-// AAB1302 (BENIGN: 2 trials) -> separate non-primary check (excluded from primary S1-S4 speed/accuracy)
+// AAB1302 (BENIGN: 2 trials) -> interleaved check (excluded from primary S1-S4 speed/accuracy)
 const ALLOWED_TESTING_DATES = {
   'ALT1465': ['2010-08-20', '2010-08-11', '2010-08-13'],
   'CRD0272': ['2010-07-15', '2010-07-17'],
@@ -25,64 +25,64 @@ const BENIGN_CHECK_CERT_ID = 'AAB1302';
 const MAX_BENIGN_CHECK_TRIALS = 2;
 
 const COHORT_MATRIX = {
-  // Cohort 1 (P01-P10): Block Order A -> B | Design A: {S1, S3} (5 trials) | Design B: {S2, S4} (5 trials) | Benign Check: AAB1302 (2 trials)
+  // Cohort 1 (P01-P10): Block Order A -> B | A={S1, S3} (5), B={S2, S4} (5), AAB1302 at Slot 3 in Design A
   'cohort-1': {
     title: 'Testing Cohort Group 1',
     shortCode: 'C1',
     blockOrder: 'A_to_B',
-    orderCode: 'A_S1_S3__B_S2_S4__BENIGN',
-    composition: 'P01–P10 (P01–P05 STU • P06–P10 SOC) • A -> B: A={S1,S3} (5), B={S2,S4} (5) + Benign Check AAB1302 (2)',
+    orderCode: 'A_S1_S3__BENIGN_A__B_S2_S4',
+    composition: 'P01–P10 (P01–P05 STU • P06–P10 SOC) • A -> B: A={S1,S3} (5), B={S2,S4} (5), AAB1302 (Slot 3, A)',
     slots: [
       { cert_id: 'ALT1465', scenario: 'S1', label: 'User Profile ALT1465', design: 'A', isBenignCheck: false },
       { cert_id: 'CRD0272', scenario: 'S3', label: 'User Profile CRD0272', design: 'A', isBenignCheck: false },
+      { cert_id: 'AAB1302', scenario: 'BENIGN', label: 'User Profile AAB1302', design: 'A', isBenignCheck: true },
       { cert_id: 'CIF1430', scenario: 'S2', label: 'User Profile CIF1430', design: 'B', isBenignCheck: false },
-      { cert_id: 'AMC1883', scenario: 'S4', label: 'User Profile AMC1883', design: 'B', isBenignCheck: false },
-      { cert_id: 'AAB1302', scenario: 'BENIGN', label: 'Benign Check AAB1302', design: 'BENIGN', isBenignCheck: true }
+      { cert_id: 'AMC1883', scenario: 'S4', label: 'User Profile AMC1883', design: 'B', isBenignCheck: false }
     ]
   },
-  // Cohort 2 (P11-P20): Block Order A -> B | Design A: {S2, S4} (5 trials) | Design B: {S1, S3} (5 trials) | Benign Check: AAB1302 (2 trials)
+  // Cohort 2 (P11-P20): Block Order A -> B | A={S2, S4} (5), B={S1, S3} (5), AAB1302 at Slot 2 in Design B
   'cohort-2': {
     title: 'Testing Cohort Group 2',
     shortCode: 'C2',
     blockOrder: 'A_to_B',
-    orderCode: 'A_S2_S4__B_S1_S3__BENIGN',
-    composition: 'P11–P20 (P11–P15 STU • P16–P20 SOC) • A -> B: A={S2,S4} (5), B={S1,S3} (5) + Benign Check AAB1302 (2)',
+    orderCode: 'A_S2_S4__BENIGN_B__B_S1_S3',
+    composition: 'P11–P20 (P11–P15 STU • P16–P20 SOC) • A -> B: A={S2,S4} (5), B={S1,S3} (5), AAB1302 (Slot 2, B)',
     slots: [
       { cert_id: 'CIF1430', scenario: 'S2', label: 'User Profile CIF1430', design: 'A', isBenignCheck: false },
+      { cert_id: 'AAB1302', scenario: 'BENIGN', label: 'User Profile AAB1302', design: 'B', isBenignCheck: true },
       { cert_id: 'AMC1883', scenario: 'S4', label: 'User Profile AMC1883', design: 'A', isBenignCheck: false },
       { cert_id: 'ALT1465', scenario: 'S1', label: 'User Profile ALT1465', design: 'B', isBenignCheck: false },
-      { cert_id: 'CRD0272', scenario: 'S3', label: 'User Profile CRD0272', design: 'B', isBenignCheck: false },
-      { cert_id: 'AAB1302', scenario: 'BENIGN', label: 'Benign Check AAB1302', design: 'BENIGN', isBenignCheck: true }
+      { cert_id: 'CRD0272', scenario: 'S3', label: 'User Profile CRD0272', design: 'B', isBenignCheck: false }
     ]
   },
-  // Cohort 3 (P21-P30): Block Order B -> A | Design B: {S1, S3} (5 trials) | Design A: {S2, S4} (5 trials) | Benign Check: AAB1302 (2 trials)
+  // Cohort 3 (P21-P30): Block Order B -> A | B={S1, S3} (5), A={S2, S4} (5), AAB1302 at Slot 3 in Design B
   'cohort-3': {
     title: 'Testing Cohort Group 3',
     shortCode: 'C3',
     blockOrder: 'B_to_A',
-    orderCode: 'B_S1_S3__A_S2_S4__BENIGN',
-    composition: 'P21–P30 (P21–P25 STU • P26–P30 SOC) • B -> A: B={S1,S3} (5), A={S2,S4} (5) + Benign Check AAB1302 (2)',
+    orderCode: 'B_S1_S3__BENIGN_B__A_S2_S4',
+    composition: 'P21–P30 (P21–P25 STU • P26–P30 SOC) • B -> A: B={S1,S3} (5), A={S2,S4} (5), AAB1302 (Slot 3, B)',
     slots: [
       { cert_id: 'ALT1465', scenario: 'S1', label: 'User Profile ALT1465', design: 'B', isBenignCheck: false },
       { cert_id: 'CRD0272', scenario: 'S3', label: 'User Profile CRD0272', design: 'B', isBenignCheck: false },
+      { cert_id: 'AAB1302', scenario: 'BENIGN', label: 'User Profile AAB1302', design: 'B', isBenignCheck: true },
       { cert_id: 'CIF1430', scenario: 'S2', label: 'User Profile CIF1430', design: 'A', isBenignCheck: false },
-      { cert_id: 'AMC1883', scenario: 'S4', label: 'User Profile AMC1883', design: 'A', isBenignCheck: false },
-      { cert_id: 'AAB1302', scenario: 'BENIGN', label: 'Benign Check AAB1302', design: 'BENIGN', isBenignCheck: true }
+      { cert_id: 'AMC1883', scenario: 'S4', label: 'User Profile AMC1883', design: 'A', isBenignCheck: false }
     ]
   },
-  // Cohort 4 (P31-P40): Block Order B -> A | Design B: {S2, S4} (5 trials) | Design A: {S1, S3} (5 trials) | Benign Check: AAB1302 (2 trials)
+  // Cohort 4 (P31-P40): Block Order B -> A | B={S2, S4} (5), A={S1, S3} (5), AAB1302 at Slot 2 in Design A
   'cohort-4': {
     title: 'Testing Cohort Group 4',
     shortCode: 'C4',
     blockOrder: 'B_to_A',
-    orderCode: 'B_S2_S4__A_S1_S3__BENIGN',
-    composition: 'P31–P40 (P31–P35 STU • P36–P40 SOC) • B -> A: B={S2,S4} (5), A={S1,S3} (5) + Benign Check AAB1302 (2)',
+    orderCode: 'B_S2_S4__BENIGN_A__A_S1_S3',
+    composition: 'P31–P40 (P31–P35 STU • P36–P40 SOC) • B -> A: B={S2,S4} (5), A={S1,S3} (5), AAB1302 (Slot 2, A)',
     slots: [
       { cert_id: 'CIF1430', scenario: 'S2', label: 'User Profile CIF1430', design: 'B', isBenignCheck: false },
+      { cert_id: 'AAB1302', scenario: 'BENIGN', label: 'User Profile AAB1302', design: 'A', isBenignCheck: true },
       { cert_id: 'AMC1883', scenario: 'S4', label: 'User Profile AMC1883', design: 'B', isBenignCheck: false },
       { cert_id: 'ALT1465', scenario: 'S1', label: 'User Profile ALT1465', design: 'A', isBenignCheck: false },
-      { cert_id: 'CRD0272', scenario: 'S3', label: 'User Profile CRD0272', design: 'A', isBenignCheck: false },
-      { cert_id: 'AAB1302', scenario: 'BENIGN', label: 'Benign Check AAB1302', design: 'BENIGN', isBenignCheck: true }
+      { cert_id: 'CRD0272', scenario: 'S3', label: 'User Profile CRD0272', design: 'A', isBenignCheck: false }
     ]
   }
 };
@@ -113,10 +113,7 @@ function basename(pathStr) {
   return String(pathStr || '').split(/[\\/]/).pop();
 }
 
-function getEffectiveDesign(slot, trial) {
-  if (slot.isBenignCheck || String(trial?.scenario || '').toUpperCase() === 'BENIGN') {
-    return 'A';
-  }
+function getEffectiveDesign(slot) {
   return slot.design === 'B' ? 'B' : 'A';
 }
 
@@ -452,14 +449,13 @@ function renderAllCohorts() {
 
     cfg.slots.forEach((slot, sIdx) => {
       const slotItems = seq.filter(item => item.sIdx === sIdx);
-      const isBenignCheck = Boolean(slot.isBenignCheck);
-      const isA = slot.design === 'A';
+      const isA = getEffectiveDesign(slot) === 'A';
 
-      const borderClass = isBenignCheck ? 'border-benign' : (isA ? 'border-a' : 'border-b');
-      const subtitleClass = isBenignCheck ? 'design-benign' : (isA ? 'design-a' : 'design-b');
-      const designLabel = isBenignCheck
-        ? 'Non-Primary Benign Check (Excluded from S1–S4 Metrics)'
-        : (isA ? 'System Evaluation - Design A (Z-Score)' : 'System Evaluation - Design B (SHAP)');
+      const borderClass = isA ? 'border-a' : 'border-b';
+      const subtitleClass = isA ? 'design-a' : 'design-b';
+      const designLabel = isA
+        ? 'System Evaluation - Design A (Z-Score)'
+        : 'System Evaluation - Design B (SHAP)';
 
       const slotAllDone = slotItems.length > 0 && slotItems.every(item => item.isDone);
       const slotHasActive = !allDone && slotItems.some(item => {
@@ -471,11 +467,9 @@ function renderAllCohorts() {
         ? 'completed-card'
         : (slotHasActive ? '' : 'locked-card');
 
-      const badgeText = isBenignCheck
-        ? (slotAllDone ? 'Benign Check • Done ✓' : (slotHasActive ? 'Benign Check • Active' : 'Benign Check • Locked'))
-        : (slotAllDone ? `Case ${sIdx + 1} • Done ✓` : (slotHasActive ? `Case ${sIdx + 1} • Active` : `Case ${sIdx + 1} • Locked`));
-
-      const badgeClass = isBenignCheck ? 'scen-badge benign-check' : 'scen-badge';
+      const badgeText = slotAllDone
+        ? `Case ${sIdx + 1} • Done ✓`
+        : (slotHasActive ? `Case ${sIdx + 1} • Active` : `Case ${sIdx + 1} • Locked`);
 
       let trialBtnsHtml = '';
       slotItems.forEach((item) => {
@@ -486,13 +480,9 @@ function renderAllCohorts() {
           ? `Saved ✓ (${triageResponses[item.key].total_triage_time_sec}s)`
           : (isCurrentNext ? 'Start Next →' : 'Locked');
 
-        const btnStyleClass = isBenignCheck
-          ? 'benign-check-btn'
-          : (isA ? '' : 'design-b-btn');
-
         trialBtnsHtml += `
           <button type="button"
-            class="dashboard-btn ${btnStyleClass} ${item.isDone ? 'completed' : ''}"
+            class="dashboard-btn ${isA ? '' : 'design-b-btn'} ${item.isDone ? 'completed' : ''}"
             data-cohort="${cohortId}"
             data-slot="${sIdx}"
             data-trial-id="${item.trial.trial_id}"
@@ -507,8 +497,8 @@ function renderAllCohorts() {
         <div class="user-card ${borderClass} ${cardStateClass}">
           <div>
             <div class="user-title">
-              <span>${isBenignCheck ? 'Check' : 'User'} ${slot.cert_id}</span>
-              <span class="${badgeClass}">${badgeText}</span>
+              <span>User ${slot.cert_id}</span>
+              <span class="scen-badge">${badgeText}</span>
             </div>
             <div class="user-subtitle ${subtitleClass}">${designLabel}</div>
             <div class="trial-btn-list">
@@ -569,9 +559,8 @@ function bindDynamicEvents() {
       document.getElementById('refTableContainer').style.display = 'none';
       document.getElementById('btnToggleRefTable').textContent = 'Show Playbook';
 
-      const effectiveDesign = getEffectiveDesign(slot, trial);
+      const effectiveDesign = getEffectiveDesign(slot);
       const isA = effectiveDesign === 'A';
-      const isBenignCheck = Boolean(slot.isBenignCheck);
       const scoreVal = Number(trial.anomaly_score);
       const threshVal = Number(trial.threshold);
       const flagged = scoreVal >= threshVal;
@@ -583,20 +572,14 @@ function bindDynamicEvents() {
       bsBtn.style.display = 'inline-block';
 
       document.getElementById('triageModalTitle').textContent =
-        `${slot.label} • Alert Date: ${trial.date} (${trial.day_of_week})${isBenignCheck ? ' [Benign Check]' : ''}`;
+        `${slot.label} • Alert Date: ${trial.date} (${trial.day_of_week})`;
 
       const badge = document.getElementById('triageDesignBadge');
-      if (isBenignCheck) {
-        badge.textContent = 'Benign Check — Baseline Deviation (Z-Score • Non-Primary)';
-        badge.style.color = '#34d399';
-        badge.style.borderColor = '#10b981';
-      } else {
-        badge.textContent = isA
-          ? 'Design A — Standardized Baseline Deviation (Z-Score)'
-          : 'Design B — SHAP Feature Attribution Waterfall';
-        badge.style.color = isA ? '#38bdf8' : '#f43f5e';
-        badge.style.borderColor = isA ? '#38bdf8' : '#f43f5e';
-      }
+      badge.textContent = isA
+        ? 'Design A — Standardized Baseline Deviation (Z-Score)'
+        : 'Design B — SHAP Feature Attribution Waterfall';
+      badge.style.color = isA ? '#38bdf8' : '#f43f5e';
+      badge.style.borderColor = isA ? '#38bdf8' : '#f43f5e';
 
       const guideBar = document.getElementById('designGuideBar');
       const stripEl = document.getElementById('scoreStripContainer');
@@ -605,7 +588,7 @@ function bindDynamicEvents() {
       const resolvedEfx = resolveShapBoundValue(trial, ['shap_expected_value'], ['base_value', 'expected_value', 'efx']);
 
       if (isA) {
-        guideBar.className = isBenignCheck ? 'design-guide-bar theme-benign' : 'design-guide-bar';
+        guideBar.className = 'design-guide-bar';
         guideBar.innerHTML =
           '<strong>Z-Score Criteria:</strong> <span style="color:#fca5a5;">Red (2.0&sigma; or higher)</span> = strong spike above 96-day baseline; <span style="color:#fdba74;">Orange (0 to +2.0&sigma;)</span> = mild elevation (+1.0&sigma; for rare zero-baseline events); <span style="color:#93c5fd;">Blue (0&sigma; or lower)</span> = normal or below baseline.';
         stripEl.innerHTML = `
@@ -802,7 +785,7 @@ document.getElementById('btnSaveTriage').addEventListener('click', () => {
 
   const isBenignCheck = Boolean(slot.isBenignCheck) || String(trial.scenario || '').toUpperCase() === 'BENIGN';
   const isPrimaryScenarioTrial = !isBenignCheck && ['S1', 'S2', 'S3', 'S4'].includes(String(trial.scenario || '').toUpperCase());
-  const effectiveDesign = getEffectiveDesign(slot, trial);
+  const effectiveDesign = getEffectiveDesign(slot);
 
   const shapOutputFx = resolveShapBoundValue(trial, ['shap_output_value'], ['f_x', 'fx', 'shap_fx']);
   const shapExpectedEfx = resolveShapBoundValue(trial, ['shap_expected_value'], ['base_value', 'expected_value', 'efx']);
@@ -815,7 +798,7 @@ document.getElementById('btnSaveTriage').addEventListener('click', () => {
     cohort: cohortId,
     block_order: info ? info.blockOrder : '',
 
-    design_condition: isBenignCheck ? 'Benign_Check' : (effectiveDesign === 'A' ? 'Design_A' : 'Design_B'),
+    design_condition: effectiveDesign === 'A' ? 'Design_A' : 'Design_B',
     trial_category: isBenignCheck ? 'BENIGN_CHECK' : 'PRIMARY_SCENARIO',
     is_primary_scenario_trial: isPrimaryScenarioTrial ? 1 : 0,
 
