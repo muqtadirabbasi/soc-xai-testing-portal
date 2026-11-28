@@ -1,8 +1,8 @@
 const passkeyRegistry = {
-  'cohort-1': '12034',
-  'cohort-2': '21043',
-  'cohort-3': '34012',
-  'cohort-4': '43021'
+  'cohort-1': '13024',
+  'cohort-2': '20413',
+  'cohort-3': '13024',
+  'cohort-4': '20413'
 };
 
 // Live Qualtrics form endpoint (non-preview)
