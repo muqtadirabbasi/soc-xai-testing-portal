@@ -11,9 +11,26 @@ const SURVEY_URLS = {
   ANALYST: 'https://uwaterloo.ca1.qualtrics.com/jfe/form/SV_es8HRdyIVOMqW6q'
 };
 
-// S1 (ALT1465: 3 trials), S3 (CRD0272: 2 trials) -> 5 trials
-// S2 (CIF1430: 3 trials), S4 (AMC1883: 2 trials) -> 5 trials
-// AAB1302 (BENIGN: 2 trials) -> interleaved check (excluded from primary S1-S4 speed/accuracy)
+const ANONYMIZED_USER_MAP = {
+  'ALT1465': '191',
+  'CIF1430': '292',
+  'CRD0272': '393',
+  'AMC1883': '494',
+  'AAB1302': '595'
+};
+
+function getAnonUserCode(certId) {
+  const upper = String(certId || '').toUpperCase();
+  return ANONYMIZED_USER_MAP[upper] || upper;
+}
+
+function getAnonUserLabel(certId) {
+  return `User ${getAnonUserCode(certId)}`;
+}
+
+// S1 (ALT1465 -> 191: 3 trials), S3 (CRD0272 -> 393: 2 trials) -> 5 trials
+// S2 (CIF1430 -> 292: 3 trials), S4 (AMC1883 -> 494: 2 trials) -> 5 trials
+// AAB1302 -> 595 (BENIGN: 2 trials) -> interleaved check (excluded from primary S1-S4 speed/accuracy)
 const ALLOWED_TESTING_DATES = {
   'ALT1465': ['2010-08-20', '2010-08-11', '2010-08-13'],
   'CRD0272': ['2010-07-15', '2010-07-17'],
@@ -25,64 +42,64 @@ const BENIGN_CHECK_CERT_ID = 'AAB1302';
 const MAX_BENIGN_CHECK_TRIALS = 2;
 
 const COHORT_MATRIX = {
-  // Cohort 1 (P01-P10): Block Order A -> B | A={S1, S3} (5), B={S2, S4} (5), AAB1302 at Slot 3 in Design A
+  // Cohort 1 (P01-P10): Block Order A -> B | A={S1 (191), S3 (393)} (5), B={S2 (292), S4 (494)} (5), User 595 at Slot 3 in Design A
   'cohort-1': {
     title: 'Testing Cohort Group 1',
     shortCode: 'C1',
     blockOrder: 'A_to_B',
     orderCode: 'A_S1_S3__BENIGN_A__B_S2_S4',
-    composition: 'P01–P10 (P01–P05 STU • P06–P10 SOC) • A -> B: A={S1,S3} (5), B={S2,S4} (5), AAB1302 (Slot 3, A)',
+    composition: 'P01–P10 (P01–P05 STU • P06–P10 SOC) • A -> B: A={191,393} (5), B={292,494} (5), User 595 (Slot 3, A)',
     slots: [
-      { cert_id: 'ALT1465', scenario: 'S1', label: 'User Profile ALT1465', design: 'A', isBenignCheck: false },
-      { cert_id: 'CRD0272', scenario: 'S3', label: 'User Profile CRD0272', design: 'A', isBenignCheck: false },
-      { cert_id: 'AAB1302', scenario: 'BENIGN', label: 'User Profile AAB1302', design: 'A', isBenignCheck: true },
-      { cert_id: 'CIF1430', scenario: 'S2', label: 'User Profile CIF1430', design: 'B', isBenignCheck: false },
-      { cert_id: 'AMC1883', scenario: 'S4', label: 'User Profile AMC1883', design: 'B', isBenignCheck: false }
+      { cert_id: 'ALT1465', scenario: 'S1', label: 'User 191', design: 'A', isBenignCheck: false },
+      { cert_id: 'CRD0272', scenario: 'S3', label: 'User 393', design: 'A', isBenignCheck: false },
+      { cert_id: 'AAB1302', scenario: 'BENIGN', label: 'User 595', design: 'A', isBenignCheck: true },
+      { cert_id: 'CIF1430', scenario: 'S2', label: 'User 292', design: 'B', isBenignCheck: false },
+      { cert_id: 'AMC1883', scenario: 'S4', label: 'User 494', design: 'B', isBenignCheck: false }
     ]
   },
-  // Cohort 2 (P11-P20): Block Order A -> B | A={S2, S4} (5), B={S1, S3} (5), AAB1302 at Slot 2 in Design B
+  // Cohort 2 (P11-P20): Block Order A -> B | A={S2 (292), S4 (494)} (5), B={S1 (191), S3 (393)} (5), User 595 at Slot 2 in Design B
   'cohort-2': {
     title: 'Testing Cohort Group 2',
     shortCode: 'C2',
     blockOrder: 'A_to_B',
     orderCode: 'A_S2_S4__BENIGN_B__B_S1_S3',
-    composition: 'P11–P20 (P11–P15 STU • P16–P20 SOC) • A -> B: A={S2,S4} (5), B={S1,S3} (5), AAB1302 (Slot 2, B)',
+    composition: 'P11–P20 (P11–P15 STU • P16–P20 SOC) • A -> B: A={292,494} (5), B={191,393} (5), User 595 (Slot 2, B)',
     slots: [
-      { cert_id: 'CIF1430', scenario: 'S2', label: 'User Profile CIF1430', design: 'A', isBenignCheck: false },
-      { cert_id: 'AAB1302', scenario: 'BENIGN', label: 'User Profile AAB1302', design: 'B', isBenignCheck: true },
-      { cert_id: 'AMC1883', scenario: 'S4', label: 'User Profile AMC1883', design: 'A', isBenignCheck: false },
-      { cert_id: 'ALT1465', scenario: 'S1', label: 'User Profile ALT1465', design: 'B', isBenignCheck: false },
-      { cert_id: 'CRD0272', scenario: 'S3', label: 'User Profile CRD0272', design: 'B', isBenignCheck: false }
+      { cert_id: 'CIF1430', scenario: 'S2', label: 'User 292', design: 'A', isBenignCheck: false },
+      { cert_id: 'AAB1302', scenario: 'BENIGN', label: 'User 595', design: 'B', isBenignCheck: true },
+      { cert_id: 'AMC1883', scenario: 'S4', label: 'User 494', design: 'A', isBenignCheck: false },
+      { cert_id: 'ALT1465', scenario: 'S1', label: 'User 191', design: 'B', isBenignCheck: false },
+      { cert_id: 'CRD0272', scenario: 'S3', label: 'User 393', design: 'B', isBenignCheck: false }
     ]
   },
-  // Cohort 3 (P21-P30): Block Order B -> A | B={S1, S3} (5), A={S2, S4} (5), AAB1302 at Slot 3 in Design B
+  // Cohort 3 (P21-P30): Block Order B -> A | B={S1 (191), S3 (393)} (5), A={S2 (292), S4 (494)} (5), User 595 at Slot 3 in Design B
   'cohort-3': {
     title: 'Testing Cohort Group 3',
     shortCode: 'C3',
     blockOrder: 'B_to_A',
     orderCode: 'B_S1_S3__BENIGN_B__A_S2_S4',
-    composition: 'P21–P30 (P21–P25 STU • P26–P30 SOC) • B -> A: B={S1,S3} (5), A={S2,S4} (5), AAB1302 (Slot 3, B)',
+    composition: 'P21–P30 (P21–P25 STU • P26–P30 SOC) • B -> A: B={191,393} (5), A={292,494} (5), User 595 (Slot 3, B)',
     slots: [
-      { cert_id: 'ALT1465', scenario: 'S1', label: 'User Profile ALT1465', design: 'B', isBenignCheck: false },
-      { cert_id: 'CRD0272', scenario: 'S3', label: 'User Profile CRD0272', design: 'B', isBenignCheck: false },
-      { cert_id: 'AAB1302', scenario: 'BENIGN', label: 'User Profile AAB1302', design: 'B', isBenignCheck: true },
-      { cert_id: 'CIF1430', scenario: 'S2', label: 'User Profile CIF1430', design: 'A', isBenignCheck: false },
-      { cert_id: 'AMC1883', scenario: 'S4', label: 'User Profile AMC1883', design: 'A', isBenignCheck: false }
+      { cert_id: 'ALT1465', scenario: 'S1', label: 'User 191', design: 'B', isBenignCheck: false },
+      { cert_id: 'CRD0272', scenario: 'S3', label: 'User 393', design: 'B', isBenignCheck: false },
+      { cert_id: 'AAB1302', scenario: 'BENIGN', label: 'User 595', design: 'B', isBenignCheck: true },
+      { cert_id: 'CIF1430', scenario: 'S2', label: 'User 292', design: 'A', isBenignCheck: false },
+      { cert_id: 'AMC1883', scenario: 'S4', label: 'User 494', design: 'A', isBenignCheck: false }
     ]
   },
-  // Cohort 4 (P31-P40): Block Order B -> A | B={S2, S4} (5), A={S1, S3} (5), AAB1302 at Slot 2 in Design A
+  // Cohort 4 (P31-P40): Block Order B -> A | B={S2 (292), S4 (494)} (5), A={S1 (191), S3 (393)} (5), User 595 at Slot 2 in Design A
   'cohort-4': {
     title: 'Testing Cohort Group 4',
     shortCode: 'C4',
     blockOrder: 'B_to_A',
     orderCode: 'B_S2_S4__BENIGN_A__A_S1_S3',
-    composition: 'P31–P40 (P31–P35 STU • P36–P40 SOC) • B -> A: B={S2,S4} (5), A={S1,S3} (5), AAB1302 (Slot 2, A)',
+    composition: 'P31–P40 (P31–P35 STU • P36–P40 SOC) • B -> A: B={292,494} (5), A={191,393} (5), User 595 (Slot 2, A)',
     slots: [
-      { cert_id: 'CIF1430', scenario: 'S2', label: 'User Profile CIF1430', design: 'B', isBenignCheck: false },
-      { cert_id: 'AAB1302', scenario: 'BENIGN', label: 'User Profile AAB1302', design: 'A', isBenignCheck: true },
-      { cert_id: 'AMC1883', scenario: 'S4', label: 'User Profile AMC1883', design: 'B', isBenignCheck: false },
-      { cert_id: 'ALT1465', scenario: 'S1', label: 'User Profile ALT1465', design: 'A', isBenignCheck: false },
-      { cert_id: 'CRD0272', scenario: 'S3', label: 'User Profile CRD0272', design: 'A', isBenignCheck: false }
+      { cert_id: 'CIF1430', scenario: 'S2', label: 'User 292', design: 'B', isBenignCheck: false },
+      { cert_id: 'AAB1302', scenario: 'BENIGN', label: 'User 595', design: 'A', isBenignCheck: true },
+      { cert_id: 'AMC1883', scenario: 'S4', label: 'User 494', design: 'B', isBenignCheck: false },
+      { cert_id: 'ALT1465', scenario: 'S1', label: 'User 191', design: 'A', isBenignCheck: false },
+      { cert_id: 'CRD0272', scenario: 'S3', label: 'User 393', design: 'A', isBenignCheck: false }
     ]
   }
 };
@@ -450,6 +467,7 @@ function renderAllCohorts() {
     cfg.slots.forEach((slot, sIdx) => {
       const slotItems = seq.filter(item => item.sIdx === sIdx);
       const isA = getEffectiveDesign(slot) === 'A';
+      const anonLabel = getAnonUserLabel(slot.cert_id);
 
       const borderClass = isA ? 'border-a' : 'border-b';
       const subtitleClass = isA ? 'design-a' : 'design-b';
@@ -480,6 +498,8 @@ function renderAllCohorts() {
           ? `Saved ✓ (${triageResponses[item.key].total_triage_time_sec}s)`
           : (isCurrentNext ? 'Start Next →' : 'Locked');
 
+        const dayLabel = item.trial.day_of_week || `Alert ${item.tIdx + 1}`;
+
         trialBtnsHtml += `
           <button type="button"
             class="dashboard-btn ${isA ? '' : 'design-b-btn'} ${item.isDone ? 'completed' : ''}"
@@ -487,7 +507,7 @@ function renderAllCohorts() {
             data-slot="${sIdx}"
             data-trial-id="${item.trial.trial_id}"
             ${isEnabled ? '' : 'disabled'}>
-            <span>Alert ${item.tIdx + 1}: ${item.trial.date}</span>
+            <span>Alert ${item.tIdx + 1}: ${dayLabel}</span>
             <span class="trial-status-dot">${statusText}</span>
           </button>
         `;
@@ -497,7 +517,7 @@ function renderAllCohorts() {
         <div class="user-card ${borderClass} ${cardStateClass}">
           <div>
             <div class="user-title">
-              <span>User ${slot.cert_id}</span>
+              <span>${anonLabel}</span>
               <span class="scen-badge">${badgeText}</span>
             </div>
             <div class="user-subtitle ${subtitleClass}">${designLabel}</div>
@@ -561,6 +581,8 @@ function bindDynamicEvents() {
 
       const effectiveDesign = getEffectiveDesign(slot);
       const isA = effectiveDesign === 'A';
+      const anonCode = getAnonUserCode(slot.cert_id);
+      const anonLabel = getAnonUserLabel(slot.cert_id);
       const scoreVal = Number(trial.anomaly_score);
       const threshVal = Number(trial.threshold);
       const flagged = scoreVal >= threshVal;
@@ -572,7 +594,7 @@ function bindDynamicEvents() {
       bsBtn.style.display = 'inline-block';
 
       document.getElementById('triageModalTitle').textContent =
-        `${slot.label} • Alert Date: ${trial.date} (${trial.day_of_week})`;
+        `${anonLabel} • ${trial.day_of_week || 'Day'} (Date Hidden)`;
 
       const badge = document.getElementById('triageDesignBadge');
       badge.textContent = isA
@@ -726,16 +748,16 @@ document.getElementById('btnModalConfusionMatrix').addEventListener('click', fun
   trialTelemetry.chart_interaction_count += 1;
   trialTelemetry.confusion_matrix_opened_count += 1;
   const src = this.getAttribute('data-src');
-  const certId = activeTrialContext ? activeTrialContext.slot.cert_id : '';
-  openLightboxPlot(src, `Surrogate Model Confusion Matrix — ${certId}`);
+  const anonCode = activeTrialContext ? getAnonUserCode(activeTrialContext.slot.cert_id) : '';
+  openLightboxPlot(src, `Surrogate Model Confusion Matrix — User ${anonCode}`);
 });
 document.getElementById('btnModalBeeswarm').addEventListener('click', function () {
   markFirstInteraction();
   trialTelemetry.chart_interaction_count += 1;
   trialTelemetry.beeswarm_opened_count += 1;
   const src = this.getAttribute('data-src');
-  const certId = activeTrialContext ? activeTrialContext.slot.cert_id : '';
-  openLightboxPlot(src, `Global SHAP Beeswarm Summary — ${certId}`);
+  const anonCode = activeTrialContext ? getAnonUserCode(activeTrialContext.slot.cert_id) : '';
+  openLightboxPlot(src, `Global SHAP Beeswarm Summary — User ${anonCode}`);
 });
 
 document.getElementById('btnToggleRefTable').addEventListener('click', function () {
@@ -786,6 +808,7 @@ document.getElementById('btnSaveTriage').addEventListener('click', () => {
   const isBenignCheck = Boolean(slot.isBenignCheck) || String(trial.scenario || '').toUpperCase() === 'BENIGN';
   const isPrimaryScenarioTrial = !isBenignCheck && ['S1', 'S2', 'S3', 'S4'].includes(String(trial.scenario || '').toUpperCase());
   const effectiveDesign = getEffectiveDesign(slot);
+  const anonCode = getAnonUserCode(slot.cert_id);
 
   const shapOutputFx = resolveShapBoundValue(trial, ['shap_output_value'], ['f_x', 'fx', 'shap_fx']);
   const shapExpectedEfx = resolveShapBoundValue(trial, ['shap_expected_value'], ['base_value', 'expected_value', 'efx']);
@@ -804,8 +827,10 @@ document.getElementById('btnSaveTriage').addEventListener('click', () => {
 
     case_id: trial.trial_id,
     trial_order: trialTelemetry.trial_order,
+    anon_user_id: anonCode,
     cert_id: trial.cert_id,
-    date: trial.date,
+    date: 'HIDDEN',
+    day_of_week: trial.day_of_week || '',
     ground_truth_scenario: trial.scenario,
     ground_truth_type: trial.alert_type,
     anomaly_score: trial.anomaly_score,
