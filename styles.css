@@ -310,10 +310,6 @@ h1 {
   border-top-color: #f43f5e;
 }
 
-.user-card.border-benign {
-  border-top-color: #10b981;
-}
-
 .user-card.locked-card {
   opacity: 0.48;
   border-color: #1e293b;
@@ -344,12 +340,6 @@ h1 {
   white-space: nowrap;
 }
 
-.scen-badge.benign-check {
-  color: #6ee7b7;
-  border-color: #059669;
-  background: rgba(16, 185, 129, 0.12);
-}
-
 .user-subtitle {
   font-size: 0.74rem;
   font-weight: 700;
@@ -362,10 +352,6 @@ h1 {
 
 .design-b {
   color: #f43f5e;
-}
-
-.design-benign {
-  color: #34d399;
 }
 
 .trial-btn-list {
@@ -403,15 +389,6 @@ h1 {
 
 .dashboard-btn.design-b-btn:hover {
   background: #9f1239;
-}
-
-.dashboard-btn.benign-check-btn {
-  background: #0f766e;
-  border-color: #115e59;
-}
-
-.dashboard-btn.benign-check-btn:hover {
-  background: #115e59;
 }
 
 .dashboard-btn:disabled {
@@ -706,11 +683,6 @@ h1 {
 .design-guide-bar.theme-b {
   border-left-color: #f43f5e;
   background: rgba(244, 63, 94, 0.08);
-}
-
-.design-guide-bar.theme-benign {
-  border-left-color: #10b981;
-  background: rgba(16, 185, 129, 0.08);
 }
 
 /* Reference & Model Context Drawer Inside Modal */
