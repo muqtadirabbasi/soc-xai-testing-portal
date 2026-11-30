@@ -20,7 +20,7 @@ const ANONYMIZED_USER_MAP = {
 };
 
 function getAnonUserCode(certId) {
-  const upper = String(certId || '').toUpperCase();
+  const upper = String(certId || '').trim().toUpperCase();
   return ANONYMIZED_USER_MAP[upper] || upper;
 }
 
@@ -28,9 +28,9 @@ function getAnonUserLabel(certId) {
   return `User ${getAnonUserCode(certId)}`;
 }
 
-// S1 (ALT1465 -> 191: 3 trials), S3 (CRD0272 -> 393: 2 trials) -> 5 trials
-// S2 (CIF1430 -> 292: 3 trials), S4 (AMC1883 -> 494: 2 trials) -> 5 trials
-// AAB1302 -> 595 (BENIGN: 2 trials) -> interleaved check (excluded from primary S1-S4 speed/accuracy)
+// S1 (ALT1465 -> User 191: 3 trials), S3 (CRD0272 -> User 393: 2 trials) -> 5 trials
+// S2 (CIF1430 -> User 292: 3 trials), S4 (AMC1883 -> User 494: 2 trials) -> 5 trials
+// AAB1302 -> User 595 (BENIGN: 2 trials) -> interleaved check (excluded from primary S1-S4 speed/accuracy)
 const ALLOWED_TESTING_DATES = {
   'ALT1465': ['2010-08-20', '2010-08-11', '2010-08-13'],
   'CRD0272': ['2010-07-15', '2010-07-17'],
@@ -42,7 +42,7 @@ const BENIGN_CHECK_CERT_ID = 'AAB1302';
 const MAX_BENIGN_CHECK_TRIALS = 2;
 
 const COHORT_MATRIX = {
-  // Cohort 1 (P01-P10): Block Order A -> B | A={S1 (191), S3 (393)} (5), B={S2 (292), S4 (494)} (5), User 595 at Slot 3 in Design A
+  // Cohort 1 (P01-P10): Block Order A -> B | A={S1 (User 191), S3 (User 393)} (5), B={S2 (User 292), S4 (User 494)} (5), User 595 at Slot 3
   'cohort-1': {
     title: 'Testing Cohort Group 1',
     shortCode: 'C1',
@@ -57,7 +57,7 @@ const COHORT_MATRIX = {
       { cert_id: 'AMC1883', scenario: 'S4', label: 'User 494', design: 'B', isBenignCheck: false }
     ]
   },
-  // Cohort 2 (P11-P20): Block Order A -> B | A={S2 (292), S4 (494)} (5), B={S1 (191), S3 (393)} (5), User 595 at Slot 2
+  // Cohort 2 (P11-P20): Block Order A -> B | A={S2 (User 292), S4 (User 494)} (5), B={S1 (User 191), S3 (User 393)} (5), User 595 at Slot 2
   'cohort-2': {
     title: 'Testing Cohort Group 2',
     shortCode: 'C2',
@@ -72,7 +72,7 @@ const COHORT_MATRIX = {
       { cert_id: 'CRD0272', scenario: 'S3', label: 'User 393', design: 'B', isBenignCheck: false }
     ]
   },
-  // Cohort 3 (P21-P30): Block Order B -> A | B={S1 (191), S3 (393)} (5), A={S2 (292), S4 (494)} (5), User 595 at Slot 3
+  // Cohort 3 (P21-P30): Block Order B -> A | B={S1 (User 191), S3 (User 393)} (5), A={S2 (User 292), S4 (User 494)} (5), User 595 at Slot 3
   'cohort-3': {
     title: 'Testing Cohort Group 3',
     shortCode: 'C3',
@@ -87,7 +87,7 @@ const COHORT_MATRIX = {
       { cert_id: 'AMC1883', scenario: 'S4', label: 'User 494', design: 'A', isBenignCheck: false }
     ]
   },
-  // Cohort 4 (P31-P40): Block Order B -> A | B={S2 (292), S4 (494)} (5), A={S1 (191), S3 (393)} (5), User 595 at Slot 2 in Design A
+  // Cohort 4 (P31-P40): Block Order B -> A | B={S2 (User 292), S4 (User 494)} (5), A={S1 (User 191), S3 (User 393)} (5), User 595 at Slot 2
   'cohort-4': {
     title: 'Testing Cohort Group 4',
     shortCode: 'C4',
@@ -128,6 +128,12 @@ let trialTelemetry = {
 
 function basename(pathStr) {
   return String(pathStr || '').split(/[\\/]/).pop();
+}
+
+function resolvePlotPath(trial, designKey, folderName, suffix) {
+  const rawPath = trial?.[designKey];
+  const fileName = basename(rawPath) || `${trial.trial_id}_${suffix}.png`;
+  return `./data/testing/${folderName}/${fileName}`;
 }
 
 function isBenignTrialSlot(slot, trial) {
@@ -452,14 +458,14 @@ async function initManifest() {
       })
       .map(t => ({
         ...t,
-        imgA: `./data/testing/design_A_zscore/${basename(t.design_A_path)}`,
-        imgB: `./data/testing/design_B_shap/${basename(t.design_B_path)}`
+        imgA: resolvePlotPath(t, 'design_A_path', 'design_A_zscore', 'DesignA_Zscore'),
+        imgB: resolvePlotPath(t, 'design_B_path', 'design_B_shap', 'DesignB_SHAP')
       }));
 
     const activeCount = Object.values(COHORT_MATRIX['cohort-1'].slots)
       .reduce((acc, s) => acc + getTrialsForUser(s.cert_id, Boolean(s.isBenignCheck)).length, 0);
 
-    statusEl.textContent = `Ready: 5 Profiles / ${activeCount} Alerts per Cohort (${manifestTrials.length} Manifest Entries)`;
+    statusEl.textContent = `Ready: 5 Anonymized Profiles / ${activeCount} Alerts per Cohort (${manifestTrials.length} Manifest Entries)`;
     renderAllCohorts();
   } catch (err) {
     statusEl.style.color = '#f87171';
@@ -510,7 +516,7 @@ function renderAllCohorts() {
           ? `Saved ✓ (${triageResponses[item.key].total_triage_time_sec}s)`
           : (isCurrentNext ? 'Start Next →' : 'Locked');
 
-        const dayLabel = item.trial.day_of_week || `Alert ${item.tIdx + 1}`;
+        const dayLabel = item.trial.day_of_week || `Day ${item.tIdx + 1}`;
 
         trialBtnsHtml += `
           <button type="button"
@@ -605,8 +611,9 @@ function bindDynamicEvents() {
       bsBtn.setAttribute('data-src', `./data/beeswarms/beeswarm_${slot.scenario}_${slot.cert_id}.png`);
       bsBtn.style.display = 'inline-block';
 
+      const dayDisplay = trial.day_of_week || 'Weekday';
       document.getElementById('triageModalTitle').textContent =
-        `${anonLabel} • ${trial.day_of_week || 'Day'} (Date Hidden)`;
+        `${anonLabel} • Day: ${dayDisplay} (Date Hidden)`;
 
       const badge = document.getElementById('triageDesignBadge');
       badge.textContent = isA
@@ -667,15 +674,21 @@ function bindDynamicEvents() {
         `;
       }
 
-      const targetSrc = isA ? trial.imgA : trial.imgB;
+      const primarySrc = isA ? trial.imgA : trial.imgB;
+      const fallbackSrc = isA ? trial.imgB : trial.imgA;
       const imgEl = document.getElementById('triageTargetImg');
       imgEl.onerror = () => {
-        console.error('Failed to load explanation plot:', targetSrc, 'for trial:', trial.trial_id);
+        if (fallbackSrc && imgEl.src !== new URL(fallbackSrc, window.location.href).href) {
+          console.warn('Primary plot not found, trying fallback:', primarySrc);
+          imgEl.src = fallbackSrc;
+        } else {
+          console.error('Failed to load explanation plot:', primarySrc, 'for trial:', trial.trial_id);
+        }
       };
       imgEl.onload = () => {
         applyZoom(100);
       };
-      imgEl.src = targetSrc;
+      imgEl.src = primarySrc;
 
       document.querySelectorAll('input[name="decision"]').forEach(r => r.checked = false);
       document.getElementById('primaryCue').value = '';
@@ -844,7 +857,7 @@ document.getElementById('btnSaveTriage').addEventListener('click', () => {
     case_id: trial.trial_id,
     trial_order: trialTelemetry.trial_order,
     anon_user_id: anonCode,
-    cert_id: trial.cert_id,
+    cert_id: anonCode,
     date: 'HIDDEN',
     day_of_week: trial.day_of_week || '',
     ground_truth_scenario: trial.scenario,
