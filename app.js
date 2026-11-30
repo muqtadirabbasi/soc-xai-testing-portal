@@ -57,32 +57,32 @@ const COHORT_MATRIX = {
       { cert_id: 'AMC1883', scenario: 'S4', label: 'User 494', design: 'B', isBenignCheck: false }
     ]
   },
-  // Cohort 2 (P11-P20): Block Order A -> B | A={S2 (292), S4 (494)} (5), B={S1 (191), S3 (393)} (5), User 595 at Slot 2 in Design B
+  // Cohort 2 (P11-P20): Block Order A -> B | A={S2 (292), S4 (494)} (5), B={S1 (191), S3 (393)} (5), User 595 at Slot 2
   'cohort-2': {
     title: 'Testing Cohort Group 2',
     shortCode: 'C2',
     blockOrder: 'A_to_B',
-    orderCode: 'A_S2_S4__BENIGN_B__B_S1_S3',
-    composition: 'P11–P20 (P11–P15 STU • P16–P20 SOC) • A -> B: A={292,494} (5), B={191,393} (5), User 595 (Slot 2, B)',
+    orderCode: 'A_S2_S4__BENIGN_A__B_S1_S3',
+    composition: 'P11–P20 (P11–P15 STU • P16–P20 SOC) • A -> B: A={292,494} (5), B={191,393} (5), User 595 (Slot 2, A)',
     slots: [
       { cert_id: 'CIF1430', scenario: 'S2', label: 'User 292', design: 'A', isBenignCheck: false },
-      { cert_id: 'AAB1302', scenario: 'BENIGN', label: 'User 595', design: 'B', isBenignCheck: true },
+      { cert_id: 'AAB1302', scenario: 'BENIGN', label: 'User 595', design: 'A', isBenignCheck: true },
       { cert_id: 'AMC1883', scenario: 'S4', label: 'User 494', design: 'A', isBenignCheck: false },
       { cert_id: 'ALT1465', scenario: 'S1', label: 'User 191', design: 'B', isBenignCheck: false },
       { cert_id: 'CRD0272', scenario: 'S3', label: 'User 393', design: 'B', isBenignCheck: false }
     ]
   },
-  // Cohort 3 (P21-P30): Block Order B -> A | B={S1 (191), S3 (393)} (5), A={S2 (292), S4 (494)} (5), User 595 at Slot 3 in Design B
+  // Cohort 3 (P21-P30): Block Order B -> A | B={S1 (191), S3 (393)} (5), A={S2 (292), S4 (494)} (5), User 595 at Slot 3
   'cohort-3': {
     title: 'Testing Cohort Group 3',
     shortCode: 'C3',
     blockOrder: 'B_to_A',
-    orderCode: 'B_S1_S3__BENIGN_B__A_S2_S4',
-    composition: 'P21–P30 (P21–P25 STU • P26–P30 SOC) • B -> A: B={191,393} (5), A={292,494} (5), User 595 (Slot 3, B)',
+    orderCode: 'B_S1_S3__BENIGN_A__A_S2_S4',
+    composition: 'P21–P30 (P21–P25 STU • P26–P30 SOC) • B -> A: B={191,393} (5), A={292,494} (5), User 595 (Slot 3, A)',
     slots: [
       { cert_id: 'ALT1465', scenario: 'S1', label: 'User 191', design: 'B', isBenignCheck: false },
       { cert_id: 'CRD0272', scenario: 'S3', label: 'User 393', design: 'B', isBenignCheck: false },
-      { cert_id: 'AAB1302', scenario: 'BENIGN', label: 'User 595', design: 'B', isBenignCheck: true },
+      { cert_id: 'AAB1302', scenario: 'BENIGN', label: 'User 595', design: 'A', isBenignCheck: true },
       { cert_id: 'CIF1430', scenario: 'S2', label: 'User 292', design: 'A', isBenignCheck: false },
       { cert_id: 'AMC1883', scenario: 'S4', label: 'User 494', design: 'A', isBenignCheck: false }
     ]
@@ -130,8 +130,20 @@ function basename(pathStr) {
   return String(pathStr || '').split(/[\\/]/).pop();
 }
 
-function getEffectiveDesign(slot) {
-  return slot.design === 'B' ? 'B' : 'A';
+function isBenignTrialSlot(slot, trial) {
+  return Boolean(
+    slot?.isBenignCheck ||
+    String(slot?.cert_id || '').toUpperCase() === BENIGN_CHECK_CERT_ID ||
+    String(trial?.cert_id || '').toUpperCase() === BENIGN_CHECK_CERT_ID ||
+    String(trial?.scenario || '').toUpperCase() === 'BENIGN'
+  );
+}
+
+function getEffectiveDesign(slot, trial) {
+  if (isBenignTrialSlot(slot, trial)) {
+    return 'A';
+  }
+  return slot?.design === 'B' ? 'B' : 'A';
 }
 
 function markFirstInteraction() {
@@ -284,7 +296,7 @@ function getCohortTrialSequence(cohortId) {
     const userTrials = getTrialsForUser(slot.cert_id, Boolean(slot.isBenignCheck));
     userTrials.forEach((tr, tIdx) => {
       const key = `${cohortId}__${slot.cert_id}__${slot.design}__${tr.trial_id}`;
-      const isPrimaryScenario = !slot.isBenignCheck && ['S1', 'S2', 'S3', 'S4'].includes(String(tr.scenario || '').toUpperCase());
+      const isPrimaryScenario = !isBenignTrialSlot(slot, tr) && ['S1', 'S2', 'S3', 'S4'].includes(String(tr.scenario || '').toUpperCase());
       seq.push({
         key,
         cohortId,
@@ -428,7 +440,7 @@ function showOnlyCohort(targetCohortId) {
 async function initManifest() {
   const statusEl = document.getElementById('manifestStatus');
   try {
-    const res = await fetch('./data/testing_manifest.json');
+    const res = await fetch('./data/testing_manifest.json', { cache: 'no-store' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     manifestTrials = (data.trials || [])
@@ -466,7 +478,7 @@ function renderAllCohorts() {
 
     cfg.slots.forEach((slot, sIdx) => {
       const slotItems = seq.filter(item => item.sIdx === sIdx);
-      const isA = getEffectiveDesign(slot) === 'A';
+      const isA = getEffectiveDesign(slot, slotItems[0]?.trial) === 'A';
       const anonLabel = getAnonUserLabel(slot.cert_id);
 
       const borderClass = isA ? 'border-a' : 'border-b';
@@ -579,7 +591,7 @@ function bindDynamicEvents() {
       document.getElementById('refTableContainer').style.display = 'none';
       document.getElementById('btnToggleRefTable').textContent = 'Show Playbook';
 
-      const effectiveDesign = getEffectiveDesign(slot);
+      const effectiveDesign = getEffectiveDesign(slot, trial);
       const isA = effectiveDesign === 'A';
       const anonCode = getAnonUserCode(slot.cert_id);
       const anonLabel = getAnonUserLabel(slot.cert_id);
@@ -655,11 +667,15 @@ function bindDynamicEvents() {
         `;
       }
 
+      const targetSrc = isA ? trial.imgA : trial.imgB;
       const imgEl = document.getElementById('triageTargetImg');
+      imgEl.onerror = () => {
+        console.error('Failed to load explanation plot:', targetSrc, 'for trial:', trial.trial_id);
+      };
       imgEl.onload = () => {
         applyZoom(100);
       };
-      imgEl.src = isA ? trial.imgA : trial.imgB;
+      imgEl.src = targetSrc;
 
       document.querySelectorAll('input[name="decision"]').forEach(r => r.checked = false);
       document.getElementById('primaryCue').value = '';
@@ -805,9 +821,9 @@ document.getElementById('btnSaveTriage').addEventListener('click', () => {
   const info = resolveParticipantAssignment(document.getElementById('participantIdSelect').value);
   const key = `${cohortId}__${slot.cert_id}__${slot.design}__${trial.trial_id}`;
 
-  const isBenignCheck = Boolean(slot.isBenignCheck) || String(trial.scenario || '').toUpperCase() === 'BENIGN';
+  const isBenignCheck = isBenignTrialSlot(slot, trial);
   const isPrimaryScenarioTrial = !isBenignCheck && ['S1', 'S2', 'S3', 'S4'].includes(String(trial.scenario || '').toUpperCase());
-  const effectiveDesign = getEffectiveDesign(slot);
+  const effectiveDesign = getEffectiveDesign(slot, trial);
   const anonCode = getAnonUserCode(slot.cert_id);
 
   const shapOutputFx = resolveShapBoundValue(trial, ['shap_output_value'], ['f_x', 'fx', 'shap_fx']);
